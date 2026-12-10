@@ -675,12 +675,14 @@ bool OrchDaemon::init()
         m_orchList.push_back(gFabricPortsOrch);
     }
 
+#ifndef NOSAIC_NO_DASH
     if (gMySwitchSubType == "SmartSwitch")
     {
         DashEniFwdOrch *dash_eni_fwd_orch = new DashEniFwdOrch(m_configDb, m_applDb, APP_DASH_ENI_FORWARD_TABLE, gNeighOrch);
         gDirectory.set(dash_eni_fwd_orch);
         m_orchList.push_back(dash_eni_fwd_orch);
     }
+#endif
 
     vector<string> flex_counter_tables = {
         CFG_FLEX_COUNTER_TABLE_NAME,
@@ -1541,6 +1543,7 @@ bool FabricOrchDaemon::init()
     return true;
 }
 
+#ifndef NOSAIC_NO_DASH
 DpuOrchDaemon::DpuOrchDaemon(DBConnector *applDb, DBConnector *configDb, DBConnector *stateDb, DBConnector *chassisAppDb, DBConnector *dpuAppDb, DBConnector *dpuAppstateDb, ZmqServer *zmqServer) :
     OrchDaemon(applDb, configDb, stateDb, chassisAppDb, zmqServer),
     m_dpu_appDb(dpuAppDb),
@@ -1649,3 +1652,4 @@ bool DpuOrchDaemon::init()
 
     return true;
 }
+#endif /* NOSAIC_NO_DASH */

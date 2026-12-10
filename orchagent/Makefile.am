@@ -125,22 +125,6 @@ orchagent_SOURCES = \
             nvgreorch.cpp \
             zmqorch.cpp \
             zmqrouteorch.cpp \
-            dash/dashenifwdorch.cpp \
-            dash/dashenifwdinfo.cpp \
-            dash/dashcounter.cpp \
-            dash/dashorch.cpp \
-            dash/dashrouteorch.cpp \
-            dash/dashvnetorch.cpp \
-            dash/dashaclorch.cpp \
-            dash/dashaclgroupmgr.cpp \
-            dash/dashmeterorch.cpp \
-            dash/dashtagmgr.cpp \
-            dash/dashtunnelorch.cpp \
-            dash/pbutils.cpp \
-            dash/dashhaorch.cpp \
-            dash/dashhafloworch.cpp \
-            dash/dashportmaporch.cpp \
-            dash/dashresulthelper.cpp \
             twamporch.cpp \
             stporch.cpp \
             nexthopkey.cpp \
@@ -177,7 +161,7 @@ orchagent_SOURCES += p4orch/p4orch.cpp \
 
 orchagent_CFLAGS = $(DBGFLAGS) $(AM_CFLAGS) $(CFLAGS_COMMON) $(CFLAGS_SAI) $(CFLAGS_ASAN)
 orchagent_CPPFLAGS = $(DBGFLAGS) $(AM_CFLAGS) $(CFLAGS_COMMON) $(CFLAGS_SAI) $(CFLAGS_ASAN)
-orchagent_LDADD = $(LDFLAGS_ASAN) -lnl-3 -lnl-route-3 -lpthread -lsairedis -lsaimeta -lsaimetadata -lswsscommon -lzmq -lprotobuf -ldashapi -ljemalloc
+orchagent_LDADD = $(LDFLAGS_ASAN) -lnl-3 -lnl-route-3 -lpthread -lsairedis -lsaimeta -lsaimetadata -lswsscommon -lzmq -lyaml-cpp -ljemalloc
 
 routeresync_SOURCES = routeresync.cpp \
              $(top_srcdir)/lib/orch_zmq_config.cpp

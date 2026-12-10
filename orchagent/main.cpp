@@ -999,6 +999,7 @@ int main(int argc, char **argv)
     shared_ptr<DBConnector> dpu_app_db;
     shared_ptr<DBConnector> dpu_app_state_db;
 
+#ifndef NOSAIC_NO_DASH
     if (gMySwitchType == "dpu")
     {
         dpu_app_db = make_shared<DBConnector>("DPU_APPL_DB", 0, true);
@@ -1006,7 +1007,9 @@ int main(int argc, char **argv)
         orchDaemon = make_shared<DpuOrchDaemon>(&appl_db, &config_db, &state_db, chassis_app_db.get(), dpu_app_db.get(), dpu_app_state_db.get(), zmq_server.get());
     }
 
-    else if (gMySwitchType != "fabric")
+    else
+#endif
+    if (gMySwitchType != "fabric")
     {
         orchDaemon = make_shared<OrchDaemon>(&appl_db, &config_db, &state_db, chassis_db, zmq_server.get());
         if (gMySwitchType == "voq")

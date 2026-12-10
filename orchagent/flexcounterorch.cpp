@@ -20,9 +20,11 @@
 #include "debugcounterorch.h"
 #include "fabricportsorch.h"
 
+#ifndef NOSAIC_NO_DASH
 #include "dash/dashorch.h"
 #include "dash/dashmeterorch.h"
 #include "dash/dashhaorch.h"
+#endif
 #include "flex_counter/flowcounterrouteorch.h"
 
 #include "flexcounterorch.h"
@@ -93,14 +95,18 @@ unordered_map<string, string> flexCounterGroupMap =
     {"MACSEC_SA", COUNTERS_MACSEC_SA_GROUP},
     {"MACSEC_SA_ATTR", COUNTERS_MACSEC_SA_ATTR_GROUP},
     {"MACSEC_FLOW", COUNTERS_MACSEC_FLOW_GROUP},
+#ifndef NOSAIC_NO_DASH
     {"ENI", ENI_STAT_COUNTER_FLEX_COUNTER_GROUP},
     {"DASH_METER", METER_STAT_COUNTER_FLEX_COUNTER_GROUP},
+#endif
     {"WRED_ECN_PORT", WRED_PORT_STAT_COUNTER_FLEX_COUNTER_GROUP},
     {"WRED_ECN_QUEUE", WRED_QUEUE_STAT_COUNTER_FLEX_COUNTER_GROUP},
     {SRV6_KEY, SRV6_STAT_COUNTER_FLEX_COUNTER_GROUP},
     {ICMP_SESSION_KEY, ICMP_SESSION_STAT_COUNTER_FLEX_COUNTER_GROUP},
     {SWITCH_KEY, SWITCH_STAT_COUNTER_FLEX_COUNTER_GROUP},
+#ifndef NOSAIC_NO_DASH
     {HA_SET_KEY, HA_SET_STAT_COUNTER_FLEX_COUNTER_GROUP},
+#endif
     {COPP_STATS_KEY, COPP_STATS_COUNTER_FLEX_COUNTER_GROUP},
 };
 
@@ -165,8 +171,10 @@ void FlexCounterOrch::doTask(Consumer &consumer)
     }
 
     VxlanTunnelOrch* vxlan_tunnel_orch = gDirectory.get<VxlanTunnelOrch*>();
+#ifndef NOSAIC_NO_DASH
     DashOrch* dash_orch = gDirectory.get<DashOrch*>();
     DashHaOrch* dash_ha_orch = gDirectory.get<DashHaOrch*>();
+#endif
     if (gPortsOrch && !gPortsOrch->allPortsReady())
     {
         return;
@@ -302,6 +310,7 @@ void FlexCounterOrch::doTask(Consumer &consumer)
                     {
                         vxlan_tunnel_orch->generateTunnelCounterMap();
                     }
+#ifndef NOSAIC_NO_DASH
                     if (dash_orch && (key == ENI_KEY))
                     {
                         dash_orch->handleFCStatusUpdate((value == "enable"));
@@ -314,6 +323,7 @@ void FlexCounterOrch::doTask(Consumer &consumer)
                     {
                         dash_ha_orch->handleHaSetFCStatusUpdate((value == "enable"));
                     }
+#endif
                     if (gCoppOrch && (key == FLOW_CNT_TRAP_KEY))
                     {
                         if (value == "enable")

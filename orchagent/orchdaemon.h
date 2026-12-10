@@ -65,6 +65,7 @@
 #include "nvgreorch.h"
 #include "twamporch.h"
 #include "stporch.h"
+#ifndef NOSAIC_NO_DASH
 #include "dash/dashenifwdorch.h"
 #include "dash/dashaclorch.h"
 #include "dash/dashorch.h"
@@ -75,6 +76,7 @@
 #include "dash/dashhafloworch.h"
 #include "dash/dashmeterorch.h"
 #include "dash/dashportmaporch.h"
+#endif
 #include "high_frequency_telemetry/hftelorch.h"
 #include <sairedis.h>
 #include "shlorch.h"
@@ -467,6 +469,7 @@ private:
 };
 
 
+#ifndef NOSAIC_NO_DASH
 class DpuOrchDaemon : public OrchDaemon
 {
 public:
@@ -476,6 +479,7 @@ private:
     DBConnector *m_dpu_appDb;
     DBConnector *m_dpu_appstateDb;
 };
+#endif
 
 /*
  * If a graceful shutdown was requested (SIGTERM/SIGINT set
