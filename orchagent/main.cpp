@@ -866,21 +866,33 @@ int main(int argc, char **argv)
     }
     SWSS_LOG_NOTICE("Create a switch, id:%" PRIu64, gSwitchId);
 
-    if (gMySwitchType == "voq" || gMySwitchType == "fabric" || gMySwitchType == "chassis-packet" || gMySwitchType == "dpu" || create_switch_timeout)
+    /* In redis_async mode create_switch returns before syncd has finished
+     * creating the switch, so the first GET below is what actually waits
+     * for it -- the extended timeout has to stay in place until then. */
+    auto restoreDefaultResponseTimeout = [&]()
     {
-        /* Set syncd response timeout back to the default value */
-        attr.id = SAI_REDIS_SWITCH_ATTR_SYNC_OPERATION_RESPONSE_TIMEOUT;
-        attr.value.u64 = SAI_REDIS_DEFAULT_SYNC_OPERATION_RESPONSE_TIMEOUT;
-        status = sai_switch_api->set_switch_attribute(gSwitchId, &attr);
+        if (gMySwitchType == "voq" || gMySwitchType == "fabric" || gMySwitchType == "chassis-packet" || gMySwitchType == "dpu" || create_switch_timeout)
+        {
+            /* Set syncd response timeout back to the default value */
+            sai_attribute_t tattr;
+            tattr.id = SAI_REDIS_SWITCH_ATTR_SYNC_OPERATION_RESPONSE_TIMEOUT;
+            tattr.value.u64 = SAI_REDIS_DEFAULT_SYNC_OPERATION_RESPONSE_TIMEOUT;
+            sai_status_t tstatus = sai_switch_api->set_switch_attribute(gSwitchId, &tattr);
 
-        if (status != SAI_STATUS_SUCCESS)
-        {
-            SWSS_LOG_WARN("Failed to set SAI REDIS response timeout to default");
+            if (tstatus != SAI_STATUS_SUCCESS)
+            {
+                SWSS_LOG_WARN("Failed to set SAI REDIS response timeout to default");
+            }
+            else
+            {
+                SWSS_LOG_NOTICE("SAI REDIS response timeout set successfully to default: %" PRIu64 " ", tattr.value.u64);
+            }
         }
-        else
-        {
-            SWSS_LOG_NOTICE("SAI REDIS response timeout set successfully to default: %" PRIu64 " ", attr.value.u64);
-        }
+    };
+
+    if (gMySwitchType == "fabric")
+    {
+        restoreDefaultResponseTimeout();
     }
 
     if (gMySwitchType != "fabric")
@@ -913,6 +925,8 @@ int main(int argc, char **argv)
 
         gVirtualRouterId = attr.value.oid;
         SWSS_LOG_NOTICE("Get switch virtual router ID %" PRIx64, gVirtualRouterId);
+
+        restoreDefaultResponseTimeout();
 
         /* Query MACSec POST capability and set POST state in state DB accordingly */
         if (macsec_post_enabled)
